@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="sq"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PharmaLink</title>
+<meta name="claude:search" content="Prototip demo për barnatore me të dhëna sintetike. Klienti kërkon ku gjendet një bar dhe cila barnatore është hapur; pronari menaxhon lotet, afatet, porositë dhe transferimet mes pikave të veta.">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#12302b;--mute:#5a706b;--line:#cbd9d5;--main:#00755e;--on:#fff;--warn:#a85b00;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1d1a;--card:#172925;--ink:#e3efeb;--mute:#9bb3ad;--line:#2d443f;--main:#4fd1b0;--on:#06231c;--warn:#f0ad4e;--bad:#ff8a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1d1a;--card:#172925;--ink:#e3efeb;--mute:#9bb3ad;--line:#2d443f;--main:#4fd1b0;--on:#06231c;--warn:#f0ad4e;--bad:#ff8a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:16px}h1{margin:8px 0;font-size:1.7rem}h2{font-size:1.15rem;margin:24px 0 8px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;max-width:100%}
+button{cursor:pointer}button.on{background:var(--main);color:var(--on);border-color:var(--main)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{background:var(--card);border-left:5px solid var(--main);padding:10px 14px;margin:8px 0}
+.warn{border-color:var(--warn)}.bad{border-color:var(--bad)}small,.m{color:var(--mute)}
+.wide{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+</style></head><body><main>
+<h1>✚ PharmaLink</h1><small>Demo. Barnatoret, adresat dhe sasitë janë të sajuara.</small>
+<div class="row" style="margin-top:12px"><button id="bk">Kërko bar</button><button id="bo">Paneli i pronarit</button></div>
+<div id="v"></div></main>
+<script>
+const $=s=>document.querySelector(s),day=n=>{const d=new Date(Date.now()+n*864e5);return d.toLocaleDateString('sv')},left=e=>Math.round((new Date(e)-new Date(day(0)))/864e5);
+const P={par:['Paracetamol 500 mg',4],ibu:['Ibuprofen 400 mg',3],amo:['Amoxicillin 500 mg',2],vit:['Vitaminë C 1000 mg',2],asp:['Aspirin 100 mg',2],ome:['Omeprazole 20 mg',2],lor:['Loratadine 10 mg',1],met:['Metformin 500 mg',3],d3:['Vitaminë D3 1000 IU',1]};
+const F=[{n:'Riga Pharm, Qendra',c:'Prishtinë',a:'Rr. Demo 1',h:[7,23],own:1},{n:'Riga Pharm, Podujevë',c:'Podujevë',a:'Rr. Demo 2',h:[8,20],own:1},{n:'Riga Pharm, Prizren',c:'Prizren',a:'Rr. Demo 3',h:[0,24],own:1},{n:'Dielli Pharm',c:'Prishtinë',a:'Rr. Demo 4',h:[8,22]},{n:'Lisi Pharm',c:'Pejë',a:'Rr. Demo 5',h:[8,21]},{n:'Bjeshka Pharm',c:'Gjakovë',a:'Rr. Demo 6',h:[7,22]},{n:'Burimi Pharm',c:'Ferizaj',a:'Rr. Demo 7',h:[0,24]},{n:'Agimi Pharm',c:'Gjilan',a:'Rr. Demo 8',h:[8,20]},{n:'Ura Pharm',c:'Mitrovicë',a:'Rr. Demo 9',h:[9,21]},{n:'Llapi Pharm',c:'Podujevë',a:'Rr. Demo 10',h:[7,23]}];
+const L=(f,p,code,d,q,cost)=>({f,p,code,exp:day(d),q,cost});
+const seed=()=>({lots:[L(0,'par','PA-01',30,160,4),L(0,'amo','AM-07',200,6,3),L(1,'par','PA-02',180,10,4),L(1,'ibu','IB-03',75,90,3),L(2,'vit','VC-09',-2,8,2),L(2,'amo','AM-08',20,70,3),L(3,'ibu','IB-11',300,40,3),L(3,'vit','VC-12',150,25,2),L(0,'asp','AS-01',240,50,2),L(0,'ome','OM-02',45,80,3),L(1,'lor','LO-03',120,30,2),L(1,'met','ME-04',365,45,3),L(2,'d3','D3-05',20,60,4),L(2,'ome','OM-06',200,15,3),L(3,'asp','AS-07',180,35,2),L(3,'lor','LO-08',90,20,2),L(4,'par','PA-10',200,40,4),L(4,'ome','OM-11',150,20,3),L(5,'ibu','IB-12',220,30,3),L(5,'asp','AS-13',300,25,2),L(6,'par','PA-14',180,60,4),L(6,'amo','AM-15',120,25,3),L(6,'met','ME-16',240,30,3),L(7,'vit','VC-17',160,35,2),L(7,'lor','LO-18',210,15,2),L(8,'d3','D3-19',270,20,4),L(8,'ibu','IB-20',130,25,3),L(9,'par','PA-21',190,50,4),L(9,'amo','AM-22',100,18,3)],tr:[],sales:[]});
+let S;try{S=JSON.parse(localStorage.pl3)}catch(e){}S=S||seed();
+let view='k',br=0,q='',city='',openOnly=false,msg='',auth=false;
+try{auth=sessionStorage.plAuth=='1'}catch(e){}
+const setAuth=v=>{auth=v;try{sessionStorage.plAuth=v?'1':''}catch(e){}};
+const login=()=>`<h2>Kyçja e pronarit</h2><p class="m">Llogaria demo: pronari@riga.demo, fjalëkalimi demo1234</p><div class="row"><input id="em" type="email" placeholder="Email" aria-label="Email"><input id="pw" type="password" placeholder="Fjalëkalimi" aria-label="Fjalëkalimi"><button id="in">Kyçu</button></div><p role="alert">${msg}</p>`;
+const save=()=>{try{localStorage.pl3=JSON.stringify(S)}catch(e){}};
+const stock=(f,p)=>S.lots.filter(l=>l.f==f&&l.p==p&&left(l.exp)>0).reduce((s,l)=>s+l.q,0);
+const rate=(f,p)=>{const r=S.sales.filter(s=>s.f==f&&s.p==p&&left(s.d)>-7).reduce((s,x)=>s+x.q,0);return P[p][1]+r/7};
+const hour=()=>+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'Europe/Belgrade'}).format(new Date());
+const isOpen=x=>hour()>=x.h[0]&&hour()<x.h[1];
+function risk(f){const used={};return S.lots.map((l,i)=>({l,i})).filter(x=>x.l.f==f&&x.l.q>0).sort((a,b)=>a.l.exp.localeCompare(b.l.exp)).map(x=>{const{l}=x,d=left(l.exp),u=used[l.p]||0,t=d>0?Math.min(l.q,Math.max(0,Math.floor(rate(f,l.p)*d)-u)):0;used[l.p]=u+t;return{...x,d,r:l.q-t}})}
+function client(){return `<h2>Ku gjendet bari?</h2><div class="row"><input id="q" placeholder="p.sh. paracetamol" aria-label="Emri i barit" value="${q.replace(/"/g,'&quot;')}"><select id="c" aria-label="Qyteti"><option value="">Krejt qytetet</option>${[...new Set(F.map(f=>f.c))].map(c=>`<option ${c==city?'selected':''}>${c}</option>`).join('')}</select><label><input type="checkbox" id="o" ${openOnly?'checked':''}> Vetëm të hapurat</label></div><div id="res">${results()}</div>`}
+function results(){const ids=Object.keys(P).filter(p=>P[p][0].toLowerCase().includes(q.trim().toLowerCase()));let out='';
+F.forEach((f,i)=>{if(city&&f.c!=city||openOnly&&!isOpen(f))return;const has=ids.filter(p=>stock(i,p)>0);if(q.trim()&&!has.length)return;
+out+=`<div class="item ${isOpen(f)?'':'bad'}"><b>${f.n}</b> <span>${isOpen(f)?'Hapur':'Mbyllur'}</span><br><small>${f.a}, ${f.c}. Orari ${f.h[0]}:00–${f.h[1]}:00</small><br>${q.trim()?'Në stok: '+has.map(p=>P[p][0]).join(', '):''} <a style="color:var(--main)" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.a+', '+f.c)}">Hap në hartë</a></div>`});
+return out||'<p>Asnjë barnatore nuk përputhet. Provo emër ose qytet tjetër.</p>'}
+const opts=()=>Object.entries(P).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+function owner(){const R=risk(br),loss=R.reduce((s,x)=>s+x.r*x.l.cost,0);
+let h=`<div class="row"><h2>Riga Pharm</h2><button id="out">Dil</button></div><select id="br" aria-label="Pika">${F.map((f,i)=>f.own?`<option value="${i}" ${i==br?'selected':''}>${f.n}</option>`:'').join('')}</select><p>Vlera në rrezik nga skadimi: <b>${loss} €</b></p><p role="status"><b>${msg}</b></p><h2>Lotet dhe afatet</h2><div class="wide"><table><tr><th>Bari</th><th>Loti</th><th>Sasia</th><th>Afati</th><th>Në rrezik</th></tr>${R.map(x=>`<tr style="color:var(${x.d<=0?'--bad':x.d<=90?'--warn':'--ink'})"><td>${P[x.l.p][0]}</td><td>${x.l.code.replace(/</g,'&lt;')}</td><td>${x.l.q}</td><td>${x.d<=0?'Skaduar':x.d+' ditë'}</td><td>${x.r}</td></tr>`).join('')}</table></div>`;
+h+=`<h2>Porosia e sugjeruar për 12 ditë</h2>`+Object.keys(P).map(p=>{const n=Math.max(0,Math.ceil(rate(br,p)*12+8-stock(br,p)));return n?`<div class="item warn">${P[p][0]}: porosit <b>${n}</b> <small>(stok ${stock(br,p)}, kërkesë ${rate(br,p).toFixed(1)} në ditë)</small></div>`:''}).join('');
+const sug=[];R.filter(x=>x.r>0&&x.d>0).forEach(x=>F.forEach((f,j)=>{if(!f.own||j==br)return;const need=Math.ceil(rate(j,x.l.p)*Math.min(x.d,30)+8-stock(j,x.l.p)),n=Math.min(x.r,need,x.l.q);if(n>0&&!sug.some(s=>s.i==x.i))sug.push({i:x.i,j,n,p:x.l.p})}));
+h+=`<h2>Transferime mes pikave tua</h2>`+(sug.map(s=>`<div class="item">${s.n} × ${P[s.p][0]} te ${F[s.j].n} <button data-send="${s.i},${s.j},${s.n}">Dërgo</button></div>`).join('')||'<p class="m">S’ka transferim të nevojshëm nga kjo pikë.</p>');
+h+=S.tr.map((t,k)=>t.from==br||t.to==br?`<div class="item warn">${t.l.q} × ${P[t.l.p][0]}, ${F[t.from].n} → ${F[t.to].n}: ${t.done?'pranuar':`në transport ${t.to==br?`<button data-get="${k}">Konfirmo pranimin</button>`:''}`}</div>`:'').join('');
+h+=`<h2>Regjistro shitje</h2><div class="row"><select id="sp" aria-label="Bari">${opts()}</select><input id="sq" type="number" min="1" placeholder="Sasia" aria-label="Sasia"><button id="sell">Regjistro shitjen</button></div>
+<h2>Shto lot të ri</h2><div class="row"><select id="ap" aria-label="Bari">${opts()}</select><input id="ac" placeholder="Kodi i lotit" aria-label="Kodi i lotit"><input id="ae" type="date" aria-label="Afati"><input id="aq" type="number" min="1" placeholder="Sasia" aria-label="Sasia"><input id="am" type="number" min="0" step="0.01" placeholder="Kosto €" aria-label="Kosto"><button id="add">Shto lotin</button></div><p><button id="reset">Rikthe të dhënat demo</button></p>`;return h}
+function draw(){$('#bk').className=view=='k'?'on':'';$('#bo').className=view=='o'?'on':'';$('#v').innerHTML=view=='k'?client():auth?owner():login()}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='em'||e.target.id=='pw'))$('#in').click()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='q')q=t.value;else if(t.id=='c')city=t.value;else if(t.id=='o')openOnly=t.checked;else return;$('#res').innerHTML=results()});
+document.addEventListener('change',e=>{if(e.target.id=='br'){br=+e.target.value;msg='';draw()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;msg='';
+if(b.id=='bk')view='k';else if(b.id=='bo')view='o';
+else if(b.id=='in'){if($('#em').value.trim().toLowerCase()=='pronari@riga.demo'&&$('#pw').value=='demo1234')setAuth(true);else msg='Email-i ose fjalëkalimi nuk është i saktë.'}
+else if(b.id=='out')setAuth(false);
+else if(b.dataset.send){const[i,j,n]=b.dataset.send.split(',').map(Number),l=S.lots[i];l.q-=n;S.tr.push({from:br,to:j,l:{...l,q:n,f:j}});msg='Transferimi u dërgua. Pika pranuese duhet ta konfirmojë.'}
+else if(b.dataset.get){const t=S.tr[b.dataset.get];t.done=1;S.lots.push({...t.l});msg='Malli u pranua.'}
+else if(b.id=='sell'){const p=$('#sp').value;let n=+$('#sq').value;if(!Number.isInteger(n)||n<1||n>stock(br,p))msg='Shkruaj numër të plotë deri në '+stock(br,p)+'.';else{S.sales.push({f:br,p,q:n,d:day(0)});S.lots.filter(l=>l.f==br&&l.p==p&&left(l.exp)>0).sort((a,b)=>a.exp.localeCompare(b.exp)).forEach(l=>{const x=Math.min(n,l.q);l.q-=x;n-=x});msg='Shitja u regjistrua.'}}
+else if(b.id=='add'){const n=+$('#aq').value,c=$('#ac').value.trim(),d=$('#ae').value,m=+$('#am').value;if(!c||!d||!Number.isInteger(n)||n<1||!(m>=0))msg='Plotëso kodin, afatin, sasinë e plotë dhe koston.';else{S.lots.push({f:br,p:$('#ap').value,code:c,exp:d,q:n,cost:m});msg='Loti u shtua.'}}
+else if(b.id=='reset')S=seed();
+save();draw()});
+draw();
+</script></body></html>
